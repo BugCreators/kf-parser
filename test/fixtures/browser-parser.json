@@ -1,0 +1,694 @@
+{
+  "reference": {
+    "file": "kity-formula-parser.all.min.js",
+    "version": "1.0.0",
+    "buildDate": "2014-07-31",
+    "sha256": "e4cc449ee1796cc62b18f6d8744981245b11993611cd1294025fd41ce4276b5b"
+  },
+  "cases": [
+    {
+      "input": "\\frac \\int x y",
+      "tree": {
+        "name": "combination",
+        "operand": [
+          {
+            "name": "fraction",
+            "type": 2,
+            "sign": false,
+            "operand": [
+              {
+                "name": "integration",
+                "type": 2,
+                "traversal": "rtl",
+                "operand": [null, null, null],
+                "callFn": {
+                  "setType": [1]
+                }
+              },
+              "x"
+            ]
+          },
+          "y"
+        ]
+      },
+      "serialized": "\\frac \\int  xy"
+    },
+    {
+      "input": "\\frac x \\int y",
+      "tree": {
+        "name": "combination",
+        "operand": [
+          {
+            "name": "fraction",
+            "type": 2,
+            "sign": false,
+            "operand": [
+              "x",
+              {
+                "name": "integration",
+                "type": 2,
+                "traversal": "rtl",
+                "operand": [null, null, null],
+                "callFn": {
+                  "setType": [1]
+                }
+              }
+            ]
+          },
+          "y"
+        ]
+      },
+      "serialized": "\\frac x \\int y"
+    },
+    {
+      "input": "\\frac \\iint x y",
+      "tree": {
+        "name": "combination",
+        "operand": [
+          {
+            "name": "fraction",
+            "type": 2,
+            "sign": false,
+            "operand": [
+              {
+                "name": "integration",
+                "type": 2,
+                "traversal": "rtl",
+                "operand": [null, null, null],
+                "callFn": {
+                  "setType": [2]
+                }
+              },
+              "x"
+            ]
+          },
+          "y"
+        ]
+      },
+      "serialized": "\\frac \\iint  xy"
+    },
+    {
+      "input": "\\frac x \\iiint y",
+      "tree": {
+        "name": "combination",
+        "operand": [
+          {
+            "name": "fraction",
+            "type": 2,
+            "sign": false,
+            "operand": [
+              "x",
+              {
+                "name": "integration",
+                "type": 2,
+                "traversal": "rtl",
+                "operand": [null, null, null],
+                "callFn": {
+                  "setType": [3]
+                }
+              }
+            ]
+          },
+          "y"
+        ]
+      },
+      "serialized": "\\frac x \\iiint y"
+    },
+    {
+      "input": "\\frac \\int_0^1{x} y",
+      "tree": {
+        "name": "combination",
+        "operand": [
+          {
+            "name": "fraction",
+            "type": 2,
+            "sign": false,
+            "operand": [
+              {
+                "name": "integration",
+                "type": 2,
+                "traversal": "rtl",
+                "operand": [null, null, null],
+                "callFn": {
+                  "setType": [1]
+                }
+              },
+              {
+                "name": "subscript",
+                "type": 1,
+                "handler": "<function>"
+              }
+            ]
+          },
+          {
+            "name": "superscript",
+            "type": 1,
+            "operand": ["0", "1"]
+          },
+          {
+            "name": "combination",
+            "operand": ["x"]
+          },
+          "y"
+        ]
+      },
+      "serializationError": "Cannot read properties of undefined (reading 'length')"
+    },
+    {
+      "input": "\\frac x \\int_0^1{y}",
+      "tree": {
+        "name": "combination",
+        "operand": [
+          {
+            "name": "script",
+            "type": 1,
+            "operand": [
+              {
+                "name": "fraction",
+                "type": 2,
+                "sign": false,
+                "operand": [
+                  "x",
+                  {
+                    "name": "integration",
+                    "type": 2,
+                    "traversal": "rtl",
+                    "operand": [null, null, null],
+                    "callFn": {
+                      "setType": [1]
+                    }
+                  }
+                ]
+              },
+              "1",
+              "0"
+            ]
+          },
+          {
+            "name": "combination",
+            "operand": ["y"]
+          }
+        ]
+      },
+      "serialized": "\\frac x \\int ^1_0{y}"
+    },
+    {
+      "input": "\\frac{\\int x}{y}",
+      "tree": {
+        "name": "combination",
+        "operand": [
+          {
+            "name": "fraction",
+            "type": 2,
+            "sign": false,
+            "operand": [
+              {
+                "name": "combination",
+                "operand": [
+                  {
+                    "name": "integration",
+                    "type": 2,
+                    "traversal": "rtl",
+                    "operand": ["x", null, null],
+                    "callFn": {
+                      "setType": [1]
+                    }
+                  }
+                ]
+              },
+              {
+                "name": "combination",
+                "operand": ["y"]
+              }
+            ]
+          }
+        ]
+      },
+      "serialized": "\\frac {\\int  x} {y}"
+    },
+    {
+      "input": "\\sin \\int x",
+      "tree": {
+        "name": "combination",
+        "operand": [
+          {
+            "name": "function",
+            "operand": [
+              "sin",
+              {
+                "name": "integration",
+                "type": 2,
+                "traversal": "rtl",
+                "operand": [null, null, null],
+                "callFn": {
+                  "setType": [1]
+                }
+              },
+              null,
+              null
+            ]
+          },
+          "x"
+        ]
+      },
+      "serialized": "\\sin \\int x"
+    },
+    {
+      "input": "\\sin^2 \\int x",
+      "tree": {
+        "name": "combination",
+        "operand": [
+          {
+            "name": "function",
+            "operand": [
+              "sin",
+              {
+                "name": "integration",
+                "type": 2,
+                "traversal": "rtl",
+                "operand": [null, null, null],
+                "callFn": {
+                  "setType": [1]
+                }
+              },
+              "2",
+              null
+            ]
+          },
+          "x"
+        ]
+      },
+      "serialized": "\\sin^2 \\int x"
+    },
+    {
+      "input": "\\sin_0 \\iint{x}",
+      "tree": {
+        "name": "combination",
+        "operand": [
+          {
+            "name": "function",
+            "operand": [
+              "sin",
+              {
+                "name": "integration",
+                "type": 2,
+                "traversal": "rtl",
+                "operand": [null, null, null],
+                "callFn": {
+                  "setType": [2]
+                }
+              },
+              null,
+              "0"
+            ]
+          },
+          {
+            "name": "combination",
+            "operand": ["x"]
+          }
+        ]
+      },
+      "serialized": "\\sin_0 \\iint {x}"
+    },
+    {
+      "input": "\\lim_{x\\to\\infty} \\int{x}",
+      "tree": {
+        "name": "combination",
+        "operand": [
+          {
+            "name": "function",
+            "operand": [
+              "lim",
+              {
+                "name": "integration",
+                "type": 2,
+                "traversal": "rtl",
+                "operand": [null, null, null],
+                "callFn": {
+                  "setType": [1]
+                }
+              },
+              null,
+              {
+                "name": "combination",
+                "operand": ["x", "\\to\\", "\\infty\\"]
+              }
+            ]
+          },
+          {
+            "name": "combination",
+            "operand": ["x"]
+          }
+        ]
+      },
+      "serialized": "\\lim_{x\\to \\infty } \\int {x}"
+    },
+    {
+      "input": "\\int \\int x",
+      "tree": {
+        "name": "combination",
+        "operand": [
+          {
+            "name": "integration",
+            "type": 2,
+            "traversal": "rtl",
+            "operand": [
+              {
+                "name": "integration",
+                "type": 2,
+                "traversal": "rtl",
+                "operand": [null, null, null],
+                "callFn": {
+                  "setType": [1]
+                }
+              },
+              null,
+              null
+            ],
+            "callFn": {
+              "setType": [1]
+            }
+          },
+          "x"
+        ]
+      },
+      "serialized": "\\int  \\int x"
+    },
+    {
+      "input": "\\int_0^1 \\int_0^x{t}",
+      "tree": {
+        "name": "combination",
+        "operand": [
+          {
+            "name": "script",
+            "type": 1,
+            "operand": [
+              {
+                "name": "integration",
+                "type": 2,
+                "traversal": "rtl",
+                "operand": [
+                  {
+                    "name": "integration",
+                    "type": 2,
+                    "traversal": "rtl",
+                    "operand": [null, null, null],
+                    "callFn": {
+                      "setType": [1]
+                    }
+                  },
+                  "1",
+                  "0"
+                ],
+                "callFn": {
+                  "setType": [1]
+                }
+              },
+              "x",
+              "0"
+            ]
+          },
+          {
+            "name": "combination",
+            "operand": ["t"]
+          }
+        ]
+      },
+      "serialized": "\\int ^1_0 \\int ^x_0{t}"
+    },
+    {
+      "input": "\\iint \\iiint{x}",
+      "tree": {
+        "name": "combination",
+        "operand": [
+          {
+            "name": "integration",
+            "type": 2,
+            "traversal": "rtl",
+            "operand": [
+              {
+                "name": "integration",
+                "type": 2,
+                "traversal": "rtl",
+                "operand": [null, null, null],
+                "callFn": {
+                  "setType": [3]
+                }
+              },
+              null,
+              null
+            ],
+            "callFn": {
+              "setType": [2]
+            }
+          },
+          {
+            "name": "combination",
+            "operand": ["x"]
+          }
+        ]
+      },
+      "serialized": "\\iint  \\iiint {x}"
+    },
+    {
+      "input": "\\sum \\int x",
+      "tree": {
+        "name": "combination",
+        "operand": [
+          {
+            "name": "summation",
+            "type": 2,
+            "traversal": "rtl",
+            "operand": [
+              {
+                "name": "integration",
+                "type": 2,
+                "traversal": "rtl",
+                "operand": [null, null, null],
+                "callFn": {
+                  "setType": [1]
+                }
+              },
+              null,
+              null
+            ]
+          },
+          "x"
+        ]
+      },
+      "serialized": "\\sum  \\int x"
+    },
+    {
+      "input": "\\sum_{i=1}^n \\int_0^1{x}",
+      "tree": {
+        "name": "combination",
+        "operand": [
+          {
+            "name": "script",
+            "type": 1,
+            "operand": [
+              {
+                "name": "summation",
+                "type": 2,
+                "traversal": "rtl",
+                "operand": [
+                  {
+                    "name": "integration",
+                    "type": 2,
+                    "traversal": "rtl",
+                    "operand": [null, null, null],
+                    "callFn": {
+                      "setType": [1]
+                    }
+                  },
+                  "n",
+                  {
+                    "name": "combination",
+                    "operand": ["i", "=", "1"]
+                  }
+                ]
+              },
+              "1",
+              "0"
+            ]
+          },
+          {
+            "name": "combination",
+            "operand": ["x"]
+          }
+        ]
+      },
+      "serialized": "\\sum ^n_{i=1} \\int ^1_0{x}"
+    },
+    {
+      "input": "\\sum \\iint{x}",
+      "tree": {
+        "name": "combination",
+        "operand": [
+          {
+            "name": "summation",
+            "type": 2,
+            "traversal": "rtl",
+            "operand": [
+              {
+                "name": "integration",
+                "type": 2,
+                "traversal": "rtl",
+                "operand": [null, null, null],
+                "callFn": {
+                  "setType": [2]
+                }
+              },
+              null,
+              null
+            ]
+          },
+          {
+            "name": "combination",
+            "operand": ["x"]
+          }
+        ]
+      },
+      "serialized": "\\sum  \\iint {x}"
+    },
+    {
+      "input": "\\frac",
+      "error": "Frac: Syntax Error"
+    },
+    {
+      "input": "\\frac \\int",
+      "tree": {
+        "name": "combination",
+        "operand": [
+          {
+            "name": "fraction",
+            "type": 2,
+            "sign": false,
+            "operand": [
+              {
+                "name": "integration",
+                "type": 2,
+                "traversal": "rtl",
+                "operand": [null, null, null],
+                "callFn": {
+                  "setType": [1]
+                }
+              },
+              null
+            ]
+          }
+        ]
+      },
+      "serialized": "\\frac \\int  undefined"
+    },
+    {
+      "input": "\\frac x \\int",
+      "tree": {
+        "name": "combination",
+        "operand": [
+          {
+            "name": "fraction",
+            "type": 2,
+            "sign": false,
+            "operand": [
+              "x",
+              {
+                "name": "integration",
+                "type": 2,
+                "traversal": "rtl",
+                "operand": [null, null, null],
+                "callFn": {
+                  "setType": [1]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "serialized": "\\frac x \\int "
+    },
+    {
+      "input": "\\sin \\int",
+      "tree": {
+        "name": "combination",
+        "operand": [
+          {
+            "name": "function",
+            "operand": [
+              "sin",
+              {
+                "name": "integration",
+                "type": 2,
+                "traversal": "rtl",
+                "operand": [null, null, null],
+                "callFn": {
+                  "setType": [1]
+                }
+              },
+              null,
+              null
+            ]
+          }
+        ]
+      },
+      "serialized": "\\sin \\int "
+    },
+    {
+      "input": "\\int \\int",
+      "tree": {
+        "name": "combination",
+        "operand": [
+          {
+            "name": "integration",
+            "type": 2,
+            "traversal": "rtl",
+            "operand": [
+              {
+                "name": "integration",
+                "type": 2,
+                "traversal": "rtl",
+                "operand": [null, null, null],
+                "callFn": {
+                  "setType": [1]
+                }
+              },
+              null,
+              null
+            ],
+            "callFn": {
+              "setType": [1]
+            }
+          }
+        ]
+      },
+      "serialized": "\\int  \\int "
+    },
+    {
+      "input": "\\sum \\int",
+      "tree": {
+        "name": "combination",
+        "operand": [
+          {
+            "name": "summation",
+            "type": 2,
+            "traversal": "rtl",
+            "operand": [
+              {
+                "name": "integration",
+                "type": 2,
+                "traversal": "rtl",
+                "operand": [null, null, null],
+                "callFn": {
+                  "setType": [1]
+                }
+              },
+              null,
+              null
+            ]
+          }
+        ]
+      },
+      "serialized": "\\sum  \\int "
+    }
+  ]
+}
