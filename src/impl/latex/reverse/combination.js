@@ -2,16 +2,10 @@
  * 逆解析处理函数：combination
  */
 
-define( function () {
+export default function (operands) {
+  if (this.attr['data-root'] || this.attr['data-placeholder']) {
+    return operands.join('');
+  }
 
-    return function ( operands ) {
-
-        if ( this.attr[ "data-root" ] || this.attr[ "data-placeholder" ] ) {
-            return operands.join( "" );
-        }
-
-        return "{" + operands.join( "" ) + "}";
-
-    };
-
-} );
+  return '{' + operands.join('') + '}';
+}

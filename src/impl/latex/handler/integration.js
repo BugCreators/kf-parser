@@ -1,26 +1,19 @@
+import ScriptExtractor from './lib/script-extractor.js';
 /*!
  * 积分函数处理器
  */
 
-define( function ( require ) {
+export default function (info, processedStack, unprocessedStack) {
+  var count = unprocessedStack.shift(),
+    params = ScriptExtractor.exec(unprocessedStack);
 
-    var ScriptExtractor = require( "impl/latex/handler/lib/script-extractor" );
+  info.operand = [params.expr, params.superscript, params.subscript];
+  // 参数配置调用
+  info.callFn = {
+    setType: [count | 0],
+  };
 
-    return function ( info, processedStack, unprocessedStack ) {
+  delete info.handler;
 
-        var count = unprocessedStack.shift(),
-            params = ScriptExtractor.exec( unprocessedStack );
-
-        info.operand = [ params.expr, params.superscript, params.subscript ];
-        // 参数配置调用
-        info.callFn = {
-            setType: [ count | 0 ]
-        };
-
-        delete info.handler;
-
-        return info;
-
-    };
-
-} );
+  return info;
+}

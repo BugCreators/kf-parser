@@ -1,83 +1,85 @@
+import scriptHandler from '../handler/script.js';
+import TYPE from './type.js';
+import fractionHandler from '../handler/fraction.js';
+import sqrtHandler from '../handler/sqrt.js';
+import summationHandler from '../handler/summation.js';
+import integrationHandler from '../handler/integration.js';
+import bracketsHandler from '../handler/brackets.js';
+import mathcalHandler from '../handler/mathcal.js';
+import mathfrakHandler from '../handler/mathfrak.js';
+import mathbbHandler from '../handler/mathbb.js';
+import mathrmHandler from '../handler/mathrm.js';
 /**
  * 操作符列表
  */
 
-define( function ( require ) {
+export default {
+  '^': {
+    name: 'superscript',
+    type: TYPE.OP,
+    handler: scriptHandler,
+  },
+  _: {
+    name: 'subscript',
+    type: TYPE.OP,
+    handler: scriptHandler,
+  },
+  frac: {
+    name: 'fraction',
+    type: TYPE.FN,
+    sign: false,
+    handler: fractionHandler,
+  },
+  sqrt: {
+    name: 'radical',
+    type: TYPE.FN,
+    sign: false,
+    handler: sqrtHandler,
+  },
+  sum: {
+    name: 'summation',
+    type: TYPE.FN,
+    traversal: 'rtl',
+    handler: summationHandler,
+  },
+  int: {
+    name: 'integration',
+    type: TYPE.FN,
+    traversal: 'rtl',
+    handler: integrationHandler,
+  },
 
-    var scriptHandler = require( "impl/latex/handler/script" ),
-        TYPE = require( "impl/latex/define/type" );
+  brackets: {
+    name: 'brackets',
+    type: TYPE.FN,
+    handler: bracketsHandler,
+  },
 
-    return {
+  mathcal: {
+    name: 'mathcal',
+    type: TYPE.FN,
+    sign: false,
+    handler: mathcalHandler,
+  },
 
-        "^": {
-            name: "superscript",
-            type: TYPE.OP,
-            handler: scriptHandler
-        },
-        "_": {
-            name: "subscript",
-            type: TYPE.OP,
-            handler: scriptHandler
-        },
-        "frac": {
-            name: "fraction",
-            type: TYPE.FN,
-            sign: false,
-            handler: require( "impl/latex/handler/fraction" )
-        },
-        "sqrt": {
-            name: "radical",
-            type: TYPE.FN,
-            sign: false,
-            handler: require( "impl/latex/handler/sqrt" )
-        },
-        "sum": {
-            name: "summation",
-            type: TYPE.FN,
-            traversal: "rtl",
-            handler: require( "impl/latex/handler/summation" )
-        },
-        "int": {
-            name: "integration",
-            type: TYPE.FN,
-            traversal: "rtl",
-            handler: require( "impl/latex/handler/integration" )
-        },
+  mathfrak: {
+    name: 'mathfrak',
+    type: TYPE.FN,
+    sign: false,
+    handler: mathfrakHandler,
+  },
 
-        "brackets": {
-            name: "brackets",
-            type: TYPE.FN,
-            handler: require( "impl/latex/handler/brackets" )
-        },
+  mathbb: {
+    name: 'mathbb',
+    type: TYPE.FN,
+    sign: false,
+    handler: mathbbHandler,
+  },
 
-        "mathcal": {
-            name: "mathcal",
-            type: TYPE.FN,
-            sign: false,
-            handler: require( "impl/latex/handler/mathcal" )
-        },
-
-        "mathfrak": {
-            name: "mathfrak",
-            type: TYPE.FN,
-            sign: false,
-            handler: require( "impl/latex/handler/mathfrak" )
-        },
-
-        "mathbb": {
-            name: "mathbb",
-            type: TYPE.FN,
-            sign: false,
-            handler: require( "impl/latex/handler/mathbb" )
-        },
-
-        "mathrm": {
-            name: "mathrm",
-            type: TYPE.FN,
-            sign: false,
-            handler: require( "impl/latex/handler/mathrm" )
-        }
-
-    };
-
-} );
+  mathrm: {
+    name: 'mathrm',
+    type: TYPE.FN,
+    sign: false,
+    handler: mathrmHandler,
+  },
+};

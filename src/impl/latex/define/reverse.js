@@ -1,26 +1,34 @@
+import combinationReverse from '../reverse/combination.js';
+import fractionReverse from '../reverse/fraction.js';
+import funcReverse from '../reverse/func.js';
+import integrationReverse from '../reverse/integration.js';
+import subscriptReverse from '../reverse/subscript.js';
+import superscriptReverse from '../reverse/superscript.js';
+import scriptReverse from '../reverse/script.js';
+import sqrtReverse from '../reverse/sqrt.js';
+import summationReverse from '../reverse/summation.js';
+import bracketsReverse from '../reverse/brackets.js';
+import mathcalReverse from '../reverse/mathcal.js';
+import mathfrakReverse from '../reverse/mathfrak.js';
+import mathbbReverse from '../reverse/mathbb.js';
+import mathrmReverse from '../reverse/mathrm.js';
 /*!
  * 逆解析对照表
  */
 
-define( function ( require ) {
-
-    return {
-
-        'combination': require( "impl/latex/reverse/combination" ),
-        'fraction': require( "impl/latex/reverse/fraction" ),
-        'function': require( "impl/latex/reverse/func" ),
-        'integration': require( "impl/latex/reverse/integration" ),
-        'subscript': require( "impl/latex/reverse/subscript" ),
-        'superscript': require( "impl/latex/reverse/superscript" ),
-        'script': require( "impl/latex/reverse/script" ),
-        'radical': require( "impl/latex/reverse/sqrt" ),
-        'summation': require( "impl/latex/reverse/summation" ),
-        'brackets': require( "impl/latex/reverse/brackets" ),
-        'mathcal': require( "impl/latex/reverse/mathcal" ),
-        'mathfrak': require( "impl/latex/reverse/mathfrak" ),
-        'mathbb': require( "impl/latex/reverse/mathbb" ),
-        'mathrm': require( "impl/latex/reverse/mathrm" )
-
-    };
-
-} );
+export default {
+  combination: combinationReverse,
+  fraction: fractionReverse,
+  function: funcReverse,
+  integration: integrationReverse,
+  subscript: subscriptReverse,
+  superscript: superscriptReverse,
+  script: scriptReverse,
+  radical: sqrtReverse,
+  summation: summationReverse,
+  brackets: bracketsReverse,
+  mathcal: mathcalReverse,
+  mathfrak: mathfrakReverse,
+  mathbb: mathbbReverse,
+  mathrm: mathrmReverse,
+};

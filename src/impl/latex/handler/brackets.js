@@ -1,30 +1,21 @@
+import BRACKETS_TYPE from '../define/brackets.js';
 /*!
  * 括号处理器
  */
 
-define( function ( require ) {
+export default function (info, processedStack, unprocessedStack) {
+  // 括号验证
+  for (var i = 0, len = info.params.length; i < len; i++) {
+    if (!(info.params[i] in BRACKETS_TYPE)) {
+      throw new Error('Brackets: invalid params');
+    }
+  }
 
-    var BRACKETS_TYPE = require( "impl/latex/define/brackets" );
+  info.operand = info.params;
+  info.params[2] = unprocessedStack.shift();
 
-    return function ( info, processedStack, unprocessedStack ) {
+  delete info.handler;
+  delete info.params;
 
-        // 括号验证
-        for ( var i = 0, len = info.params.length; i < len; i++ ) {
-
-            if ( !( info.params[ i ] in BRACKETS_TYPE ) ) {
-                throw new Error( "Brackets: invalid params" );
-            }
-
-        }
-
-        info.operand = info.params;
-        info.params[ 2 ] = unprocessedStack.shift();
-
-        delete info.handler;
-        delete info.params;
-
-        return info;
-
-    };
-
-} );
+  return info;
+}

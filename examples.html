@@ -1,85 +1,35 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title></title>
-    <script src="dev-lib/kitygraph.all.js"></script>
-    <script src="dev-lib/kity-formula.all.js"></script>
-    <script src="dev-lib/sea-debug.js"></script>
-    <script>
-        seajs.config( {
-            base: "./src"
-        } );
-
-        define( "start", function ( require, exports, module ) {
-
-            var Parser = require( "parser" ).Parser,
-                Assembly = require( "assembly" );
-                
-            require( 'impl/latex/latex' );
-
-            var latexParser = Parser.use( "latex" );
-//            Parser.config( "name", "latex" );
-//            Parser.config( {
-//                sex: "nan2",
-//                name: "latex2"
-//            } );
-
-            var result = latexParser.parse( "f(x)=\\sum_{a-b}{\\frac ab}" );
-
-            Assembly.use( document.body ).generateBy( result );
-
-        } );
-
-        window.onload = function () {
-
-            seajs.use( 'start' );
-
-        };
-
-    </script>
-    <script>
-
-//        {
-//
-//            config: {
-//                 fontSize: 14
-//          },
-//
-//            tree: {
-//                operand: [  ],
-//                operator: "addition"
-//            }
-//
-//        }
-
-//        // 全局配置
-//        Parser.config( {
-//            "fontSize": 26
-//        } );
-
-
-        // 当前使用的parser类型
-//        var latexParser = Parser.use( 'latex' );
-//
-//
-//        // 设置解析出来的语法树配置
-////        latexParser.config( {
-////            fontSize: 14
-////        } );
-//
-////        // 设置当前解析器的配置
-////        // 需要增加一种用户切入控制的方式
-////        latexParser.set( {
-////            "UpperCase": true
-////        } );
-//
-//        var parsedTree = latexParser.parse( "\\frac{b}{a}+\\frac{1}{c}}" );
-//
-//        Assembly.use( "container" ).generateBy( parsedTree );
-
-    </script>
-</head>
-<body>
-
-</body>
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>公式示例 · KityFormula Parser</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/assets/styles/page.css" />
+    <script type="module" src="/src/demo/main.js"></script>
+  </head>
+  <body data-page="examples">
+    <main>
+      <nav aria-label="演示页面">
+        <a href="./index.html">公式解析</a>
+        <a href="./examples.html">公式示例</a>
+        <a href="./char.html">符号预览</a>
+      </nav>
+      <h1>公式示例</h1>
+      <label for="latexInput">LaTeX 源码</label>
+      <textarea id="latexInput" spellcheck="false">\frac{1}{2}+x^2</textarea>
+      <div>
+        <button type="button" data-latex="\frac{1}{\sqrt{2}}">分式与根式</button
+        ><button type="button" data-latex="a^2+b^2=c^2">上下标</button
+        ><button type="button" data-latex="\sum_{i=1}^{n}{i}">求和</button>
+      </div>
+      <button id="parseBtn" type="button" disabled>转换（Ctrl / ⌘ + S）</button>
+      <p id="status" role="status">正在加载公式资源…</p>
+      <div id="container"></div>
+      <details>
+        <summary>查看语法树</summary>
+        <pre id="tree"></pre>
+      </details>
+    </main>
+  </body>
 </html>

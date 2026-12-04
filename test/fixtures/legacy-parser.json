@@ -1,0 +1,529 @@
+[
+  {
+    "input": "",
+    "tree": {
+      "name": "combination",
+      "operand": []
+    },
+    "serialized": ""
+  },
+  {
+    "input": "a+b",
+    "tree": {
+      "name": "combination",
+      "operand": ["a", "+", "b"]
+    },
+    "serialized": "a+b"
+  },
+  {
+    "input": "a^2+b^2=c^2",
+    "tree": {
+      "name": "combination",
+      "operand": [
+        {
+          "name": "superscript",
+          "type": 1,
+          "operand": ["a", "2"]
+        },
+        "+",
+        {
+          "name": "superscript",
+          "type": 1,
+          "operand": ["b", "2"]
+        },
+        "=",
+        {
+          "name": "superscript",
+          "type": 1,
+          "operand": ["c", "2"]
+        }
+      ]
+    },
+    "serialized": "a^2+b^2=c^2"
+  },
+  {
+    "input": "\\frac{1}{2}",
+    "tree": {
+      "name": "combination",
+      "operand": [
+        {
+          "name": "fraction",
+          "type": 2,
+          "sign": false,
+          "operand": [
+            {
+              "name": "combination",
+              "operand": ["1"]
+            },
+            {
+              "name": "combination",
+              "operand": ["2"]
+            }
+          ]
+        }
+      ]
+    },
+    "serialized": "\\frac {1} {2}"
+  },
+  {
+    "input": "\\frac{a+b}{\\sqrt[3]{c}}",
+    "tree": {
+      "name": "combination",
+      "operand": [
+        {
+          "name": "fraction",
+          "type": 2,
+          "sign": false,
+          "operand": [
+            {
+              "name": "combination",
+              "operand": ["a", "+", "b"]
+            },
+            {
+              "name": "combination",
+              "operand": [
+                {
+                  "name": "radical",
+                  "type": 2,
+                  "sign": false,
+                  "operand": [
+                    {
+                      "name": "combination",
+                      "operand": ["c"]
+                    },
+                    {
+                      "name": "combination",
+                      "operand": ["3"]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "serialized": "\\frac {a+b} {\\sqrt[{3}] {c}}"
+  },
+  {
+    "input": "\\sqrt{x}",
+    "tree": {
+      "name": "combination",
+      "operand": [
+        {
+          "name": "radical",
+          "type": 2,
+          "sign": false,
+          "operand": [
+            {
+              "name": "combination",
+              "operand": ["x"]
+            },
+            null
+          ]
+        }
+      ]
+    },
+    "serialized": "\\sqrt {x}"
+  },
+  {
+    "input": "\\sqrt[3]{ab}",
+    "tree": {
+      "name": "combination",
+      "operand": [
+        {
+          "name": "radical",
+          "type": 2,
+          "sign": false,
+          "operand": [
+            {
+              "name": "combination",
+              "operand": ["a", "b"]
+            },
+            {
+              "name": "combination",
+              "operand": ["3"]
+            }
+          ]
+        }
+      ]
+    },
+    "serialized": "\\sqrt[{3}] {ab}"
+  },
+  {
+    "input": "x_i^2",
+    "tree": {
+      "name": "combination",
+      "operand": [
+        {
+          "name": "script",
+          "type": 1,
+          "operand": ["x", "2", "i"]
+        }
+      ]
+    },
+    "serialized": "x^2_i"
+  },
+  {
+    "input": "x^2_i",
+    "tree": {
+      "name": "combination",
+      "operand": [
+        {
+          "name": "script",
+          "type": 1,
+          "operand": ["x", "2", "i"]
+        }
+      ]
+    },
+    "serialized": "x^2_i"
+  },
+  {
+    "input": "\\sum_{i=1}^{n}{i}",
+    "tree": {
+      "name": "combination",
+      "operand": [
+        {
+          "name": "summation",
+          "type": 2,
+          "traversal": "rtl",
+          "operand": [
+            {
+              "name": "combination",
+              "operand": ["i"]
+            },
+            {
+              "name": "combination",
+              "operand": ["n"]
+            },
+            {
+              "name": "combination",
+              "operand": ["i", "=", "1"]
+            }
+          ]
+        }
+      ]
+    },
+    "serialized": "\\sum ^{n}_{i=1} {i}"
+  },
+  {
+    "input": "\\int_0^1{x}",
+    "tree": {
+      "name": "combination",
+      "operand": [
+        {
+          "name": "integration",
+          "type": 2,
+          "traversal": "rtl",
+          "operand": [
+            {
+              "name": "combination",
+              "operand": ["x"]
+            },
+            "1",
+            "0"
+          ],
+          "callFn": {
+            "setType": [1]
+          }
+        }
+      ]
+    },
+    "serialized": "\\int ^1_0 {x}"
+  },
+  {
+    "input": "\\iint{x}",
+    "tree": {
+      "name": "combination",
+      "operand": [
+        {
+          "name": "integration",
+          "type": 2,
+          "traversal": "rtl",
+          "operand": [
+            {
+              "name": "combination",
+              "operand": ["x"]
+            },
+            null,
+            null
+          ],
+          "callFn": {
+            "setType": [2]
+          }
+        }
+      ]
+    },
+    "serialized": "\\iint  {x}"
+  },
+  {
+    "input": "\\sin{x}",
+    "tree": {
+      "name": "combination",
+      "operand": [
+        {
+          "name": "function",
+          "operand": [
+            "sin",
+            {
+              "name": "combination",
+              "operand": ["x"]
+            },
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    "serialized": "\\sin {x}"
+  },
+  {
+    "input": "\\lim_{x\\to\\infty}{x}",
+    "tree": {
+      "name": "combination",
+      "operand": [
+        {
+          "name": "function",
+          "operand": [
+            "lim",
+            {
+              "name": "combination",
+              "operand": ["x"]
+            },
+            null,
+            {
+              "name": "combination",
+              "operand": ["x", "\\to\\", "\\infty\\"]
+            }
+          ]
+        }
+      ]
+    },
+    "serialized": "\\lim_{x\\to \\infty } {x}"
+  },
+  {
+    "input": "\\left( a+b \\right)",
+    "tree": {
+      "name": "combination",
+      "operand": [
+        {
+          "name": "brackets",
+          "type": 2,
+          "operand": [
+            "(",
+            ")",
+            {
+              "name": "combination",
+              "operand": ["a", "+", "b"]
+            }
+          ]
+        }
+      ]
+    },
+    "serialized": "\\left ( {a+b} \\right )"
+  },
+  {
+    "input": "\\mathcal{A}",
+    "tree": {
+      "name": "combination",
+      "operand": [
+        {
+          "name": "text",
+          "type": 2,
+          "sign": false,
+          "attr": {
+            "_reverse": "mathcal"
+          },
+          "callFn": {
+            "setFamily": ["KF AMS CAL"]
+          },
+          "operand": ["A"]
+        }
+      ]
+    },
+    "serialized": "\\mathcal{A}"
+  },
+  {
+    "input": "\\mathfrak{B}",
+    "tree": {
+      "name": "combination",
+      "operand": [
+        {
+          "name": "text",
+          "type": 2,
+          "sign": false,
+          "attr": {
+            "_reverse": "mathfrak"
+          },
+          "callFn": {
+            "setFamily": ["KF AMS FRAK"]
+          },
+          "operand": ["B"]
+        }
+      ]
+    },
+    "serialized": "\\mathfrak{B}"
+  },
+  {
+    "input": "\\mathbb{R}",
+    "tree": {
+      "name": "combination",
+      "operand": [
+        {
+          "name": "text",
+          "type": 2,
+          "sign": false,
+          "attr": {
+            "_reverse": "mathbb"
+          },
+          "callFn": {
+            "setFamily": ["KF AMS BB"]
+          },
+          "operand": ["R"]
+        }
+      ]
+    },
+    "serialized": "\\mathbb{R}"
+  },
+  {
+    "input": "\\mathrm{abc}",
+    "tree": {
+      "name": "combination",
+      "operand": [
+        {
+          "name": "text",
+          "type": 2,
+          "sign": false,
+          "attr": {
+            "_reverse": "mathrm"
+          },
+          "callFn": {
+            "setFamily": ["KF AMS ROMAN"]
+          },
+          "operand": ["abc"]
+        }
+      ]
+    },
+    "serialized": "\\mathrm{abc}"
+  },
+  {
+    "input": "\\alpha+\\beta",
+    "tree": {
+      "name": "combination",
+      "operand": ["\\alpha\\", "+", "\\beta\\"]
+    },
+    "serialized": "\\alpha +\\beta "
+  },
+  {
+    "input": "\\{x\\}",
+    "tree": {
+      "name": "combination",
+      "operand": ["{", "x", "}"]
+    },
+    "serialized": "\\{ x\\} "
+  },
+  {
+    "input": "\\# + \\%",
+    "tree": {
+      "name": "combination",
+      "operand": ["#", "+", "%"]
+    },
+    "serialized": "\\# +\\% "
+  },
+  {
+    "input": "\\unknown{x}",
+    "tree": {
+      "name": "combination",
+      "operand": [
+        "\\unknown\\",
+        {
+          "name": "combination",
+          "operand": ["x"]
+        }
+      ]
+    },
+    "serialized": "\\unknown {x}"
+  },
+  {
+    "input": "a{b+c}",
+    "tree": {
+      "name": "combination",
+      "operand": [
+        "a",
+        {
+          "name": "combination",
+          "operand": ["b", "+", "c"]
+        }
+      ]
+    },
+    "serialized": "a{b+c}"
+  },
+  {
+    "input": "x^{a+b}",
+    "tree": {
+      "name": "combination",
+      "operand": [
+        {
+          "name": "superscript",
+          "type": 1,
+          "operand": [
+            "x",
+            {
+              "name": "combination",
+              "operand": ["a", "+", "b"]
+            }
+          ]
+        }
+      ]
+    },
+    "serialized": "x^{a+b}"
+  },
+  {
+    "input": "\\frac",
+    "error": "Frac: Syntax Error"
+  },
+  {
+    "input": "x^^2",
+    "tree": {
+      "name": "combination",
+      "operand": [
+        {
+          "name": "superscript",
+          "type": 1,
+          "operand": [
+            "x",
+            {
+              "name": "superscript",
+              "type": 1
+            }
+          ]
+        },
+        "2"
+      ]
+    },
+    "serializationError": "Cannot read properties of undefined (reading 'length')"
+  },
+  {
+    "input": "\\left(x",
+    "error": "Brackets Error!"
+  },
+  {
+    "input": "{a",
+    "error": "Group Error!"
+  },
+  {
+    "input": "\\sqrt[]x",
+    "tree": {
+      "name": "combination",
+      "operand": [
+        {
+          "name": "radical",
+          "type": 2,
+          "sign": false,
+          "operand": ["x", null]
+        }
+      ]
+    },
+    "serialized": "\\sqrt x"
+  }
+]

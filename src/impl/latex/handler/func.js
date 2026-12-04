@@ -1,22 +1,15 @@
+import ScriptExtractor from './lib/script-extractor.js';
 /*!
  * 函数表达式处理器
  */
 
-define( function ( require ) {
+// 处理函数接口
+export default function (info, processedStack, unprocessedStack) {
+  var params = ScriptExtractor.exec(unprocessedStack);
 
-    var ScriptExtractor = require( "impl/latex/handler/lib/script-extractor" );
+  info.operand = [info.params, params.expr, params.superscript, params.subscript];
+  delete info.params;
+  delete info.handler;
 
-    // 处理函数接口
-    return function ( info, processedStack, unprocessedStack ) {
-
-        var params = ScriptExtractor.exec( unprocessedStack );
-
-        info.operand = [ info.params, params.expr, params.superscript, params.subscript ];
-        delete info.params;
-        delete info.handler;
-
-        return info;
-
-    };
-
-} );
+  return info;
+}

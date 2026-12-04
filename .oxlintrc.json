@@ -1,0 +1,16 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "env": {
+    "browser": true
+  },
+  "categories": {
+    "correctness": "error"
+  },
+  "rules": {
+    "no-duplicate-imports": "error",
+    "no-undef": "error",
+    "no-cond-assign": ["error", "except-parens"],
+    "no-unused-expressions": ["error", { "allowShortCircuit": true, "allowTernary": true }],
+    "no-unused-vars": ["error", { "args": "after-used", "argsIgnorePattern": "^_" }]
+  }
+}

@@ -2,78 +2,64 @@
  * 通用上下标提取器
  */
 
-define( function () {
+export default {
+  exec: function (stack) {
+    // 提取上下标
+    var result = extractScript(stack),
+      expr = stack.shift();
 
-    return {
+    if (expr && expr.name && expr.name.indexOf('script') !== -1) {
+      throw new Error('Script: syntax error!');
+    }
 
-        exec: function ( stack ) {
+    result.expr = expr || null;
 
-            // 提取上下标
-            var result = extractScript( stack ),
-                expr = stack.shift();
+    return result;
+  },
+};
 
-            if ( expr && expr.name && expr.name.indexOf( "script" ) !== -1 ) {
-                throw new Error( "Script: syntax error!" );
-            }
-
-            result.expr = expr || null;
-
-            return result;
-
-        }
-
+function extractScript(stack) {
+  var scriptGroup = extract(stack),
+    nextGroup = null,
+    result = {
+      superscript: null,
+      subscript: null,
     };
 
-    function extractScript ( stack ) {
+  if (scriptGroup) {
+    nextGroup = extract(stack);
+  } else {
+    return result;
+  }
 
-        var scriptGroup = extract( stack ),
-            nextGroup = null,
-            result = {
-                superscript: null,
-                subscript: null
-            };
+  result[scriptGroup.type] = scriptGroup.value || null;
 
-        if ( scriptGroup ) {
-            nextGroup = extract( stack );
-        } else {
-            return result;
-        }
-
-        result[ scriptGroup.type ] = scriptGroup.value || null;
-
-        if ( nextGroup ) {
-
-            if ( nextGroup.type === scriptGroup.type ) {
-                throw new Error( 'Script: syntax error!' );
-            }
-
-            result[ nextGroup.type ] = nextGroup.value || null;
-
-        }
-
-        return result;
-
+  if (nextGroup) {
+    if (nextGroup.type === scriptGroup.type) {
+      throw new Error('Script: syntax error!');
     }
 
-    function extract ( stack ) {
+    result[nextGroup.type] = nextGroup.value || null;
+  }
 
-        var forward = stack.shift();
+  return result;
+}
 
-        if ( !forward ) {
-            return null;
-        }
+function extract(stack) {
+  var forward = stack.shift();
 
-        if ( forward.name === "subscript" || forward.name === "superscript" ) {
-            return {
-                type: forward.name,
-                value: stack.shift()
-            };
-        }
+  if (!forward) {
+    return null;
+  }
 
-        stack.unshift( forward );
+  if (forward.name === 'subscript' || forward.name === 'superscript') {
+    return {
+      type: forward.name,
+      value: stack.shift(),
+    };
+  }
 
-        return null;
+  stack.unshift(forward);
 
-    }
-
-} );
+  return null;
+}

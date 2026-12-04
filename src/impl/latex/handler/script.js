@@ -2,49 +2,39 @@
  * 上下标操作符函数处理
  */
 
-define( function () {
+// 处理函数接口
+export default function (info, processedStack, unprocessedStack) {
+  var base = processedStack.pop(),
+    script = unprocessedStack.shift() || null;
 
-    // 处理函数接口
-    return function ( info, processedStack, unprocessedStack ) {
+  if (!script) {
+    throw new Error('Missing script');
+  }
 
-        var base = processedStack.pop(),
-            script = unprocessedStack.shift() || null;
+  base = base || '';
 
-        if ( !script ) {
-            throw new Error( "Missing script" );
-        }
+  if (base.name === info.name || base.name === 'script') {
+    throw new Error('script error');
+  }
 
-        base = base || "";
+  // 执行替换
+  if (base.name === 'subscript') {
+    base.name = 'script';
+    base.operand[2] = base.operand[1];
+    base.operand[1] = script;
 
-        if ( base.name === info.name || base.name === "script" ) {
-            throw new Error( "script error" );
-        }
+    return base;
+  } else if (base.name === 'superscript') {
+    base.name = 'script';
+    base.operand[2] = script;
 
-        // 执行替换
-        if ( base.name === "subscript" ) {
+    return base;
+  }
 
-            base.name = "script";
-            base.operand[ 2 ] = base.operand[ 1 ];
-            base.operand[ 1 ] = script;
+  info.operand = [base, script];
 
-            return base;
+  // 删除处理器
+  delete info.handler;
 
-        } else if ( base.name === "superscript" ) {
-
-            base.name = "script";
-            base.operand[ 2 ] = script;
-
-            return base;
-
-        }
-
-        info.operand = [ base, script ];
-
-        // 删除处理器
-        delete info.handler;
-
-        return info;
-
-    };
-
-} );
+  return info;
+}

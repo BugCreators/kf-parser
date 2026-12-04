@@ -1,15 +1,11 @@
+import rpn from './rpn.js';
+import generateTree from './tree.js';
 /**
  * latex实现工具包
  */
 
-define( function ( require ) {
+export default {
+  toRPNExpression: rpn,
 
-    return {
-
-        toRPNExpression: require( "impl/latex/base/rpn" ),
-
-        generateTree: require( "impl/latex/base/tree" )
-
-    };
-
-});
+  generateTree,
+};
