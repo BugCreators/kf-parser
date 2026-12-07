@@ -1,89 +1,111 @@
 # KityFormula Parser
 
-KityFormula 的公式解析器，负责将 LaTeX 转换为语法树、序列化语法树，以及通过 Assembly 装配为公式渲染对象。
+LaTeX 公式解析库，支持将公式转换为语法树、将语法树序列化为 LaTeX，并通过 KityFormula 渲染器显示公式。
 
-## 开发与构建
+## 功能
 
-项目使用 Vite、原生 ES Modules、Oxlint、Stylelint、Prettier 和 Node 内置测试。使用 Node.js 20.19+（20.x）或 22.12+，通过 npm 管理依赖。
+- 解析分式、根式、上下标、求和、积分、函数、字体和括号等公式结构。
+- 支持自定义解析器、语法扩展和序列化规则。
+- 提供 ES Module 和浏览器脚本两种构建格式。
+- 包含公式解析、示例和符号演示页面。
 
-项目源码使用 `const/let`、类、解构、模板字符串和标准对象/数组 API。解析器扩展保留 `ParserInterface.call(this)` 的初始化方式，序列化扩展仍以当前语法节点作为 `this`。
+## 快速开始
+
+开发环境需要 Node.js `^20.19.0 || >=22.12.0` 和 npm。
 
 ```sh
+git clone https://github.com/BugCreators/kf-parser.git
+cd kf-parser
 npm ci
 npm run dev
-npm run lint
-npm run format:check
-npm test
-npm run build
-npm run preview
 ```
 
-开发服务器包含公式解析首页、`examples.html` 示例页和 `char.html` 符号页。公式输入支持点击转换和 Ctrl / ⌘ + S，也可以展开查看解析出的语法树。
+打开终端输出的本地地址，可访问首页、`examples.html` 和 `char.html`。
 
-`npm run build` 先构建演示站点，再生成库文件，输出均在 `dist/`。完整部署 `dist/` 可在站点根目录或子目录访问；`npm run preview` 用于本地检查构建结果。
+## 使用方式
 
-## 目录约定
+先运行 `npm run build` 生成 `dist/` 目录，再按需引入库文件。
 
-| 路径                               | 用途                             |
-| ---------------------------------- | -------------------------------- |
-| `src/index.js`                     | ES 模块入口和浏览器全局 API 注册 |
-| `src/parser.js`、`src/assembly.js` | 解析器接口和公式装配器           |
-| `src/impl/latex/`                  | LaTeX 定义、预处理、解析和序列化 |
-| `src/demo/`                        | 演示页面逻辑                     |
-| `assets/styles/`                   | 演示页面样式                     |
-| `public/lib/`                      | 演示所需的 Kity 和公式渲染器     |
-| `public/resource/`                 | 公式字体，构建时原样复制         |
-| `test/`                            | 旧版行为基准和公共 API 回归测试  |
+### ES Module
 
-演示页面依赖 Kity 和公式渲染库，相关文件位于 `public/lib/`。第三方文件保留原始版权声明，不参与项目源码的检查与格式化。
-
-## ES 模块接入
-
-解析 LaTeX 无需 DOM，也无需加载渲染器：
+仅解析 LaTeX 时，无需 DOM 或渲染器依赖。
 
 ```js
 import { Parser } from './dist/kityformula-parser.js';
 
 const parser = Parser.use('latex');
-const result = parser.parse('\\frac{1}{2}+x^2');
-console.log(result.tree);
+const { tree } = parser.parse('\\frac{1}{2}+x^2');
+
+console.log(tree);
 ```
 
-可导入的公共接口为 `Parser`、`ParserInterface` 和 `Assembly`。继续支持 `Parser.register`、`Parser.implement`、`parser.expand` 和原有配置接口。
+### 浏览器脚本
 
-序列化时，组合节点应包含 `attr` 对象，根节点标记 `attr['data-root'] = true`。直接处理解析树时，应在序列化前为相应节点补齐属性。
+渲染公式时，依次加载 Kity、KityFormula 渲染器和解析器，并配置字体资源路径：
 
-## 浏览器脚本接入
+```html
+<div id="formula" style="width: 600px; height: 160px"></div>
 
-浏览器中依次加载以下脚本：
-
-1. `dist/lib/kitygraph.all.js`
-2. `dist/lib/kity-formula-render.all.js`
-3. `dist/kity-formula-parser.all.min.js`
-
-第三个文件也可换成未压缩的 `kity-formula-parser.all.js`。两种版本均注册 `window.kf.Parser` 和 `window.kf.Assembly`，并通过 `window.KityFormulaParser` 提供完整的公共导出。
-
-```js
-kf.ResourceManager.ready(
-  (Formula) => {
-    const formula = new Formula(document.getElementById('container'), { fontsize: 40 });
-    const assembly = new kf.Assembly(formula);
-    assembly.regenerateBy(kf.Parser.use('latex').parse('x^2'));
-  },
-  { path: './dist/resource/' },
-);
+<script src="./dist/lib/kitygraph.all.js"></script>
+<script src="./dist/lib/kity-formula-render.all.js"></script>
+<script src="./dist/kity-formula-parser.all.min.js"></script>
+<script>
+  kf.ResourceManager.ready(
+    (Formula) => {
+      const formula = new Formula(document.getElementById('formula'), { fontsize: 40 });
+      const assembly = new kf.Assembly(formula);
+      assembly.regenerateBy(kf.Parser.use('latex').parse('x^2'));
+    },
+    { path: './dist/resource/' },
+  );
+</script>
 ```
 
-部署时保留 Kity、公式渲染库和字体资源，并将字体路径指向实际部署的 `resource/` 目录。宿主页面需为公式容器设置宽高。
+浏览器脚本提供 `window.kf.Parser`、`window.kf.Assembly`，完整导出位于 `window.KityFormulaParser`。部署时保留渲染依赖和字体资源，并按实际目录调整路径。
 
-构建产物以 Chromium 86 为最低目标，支持使用该内核的 360 浏览器极速模式。演示站点和三个库产物均通过 `build.target: 'chrome86'` 构建；运行时代码避免使用该内核缺少的 `Array.prototype.at()` 和 `Object.hasOwn()`，无需为这两个 API 注入全局补丁。浏览器兼容目标针对生产构建，开发环境的 Node.js 版本要求不变。360 的 IE 兼容模式不在支持范围内。
+### 常用 API
 
-已在真实 Chromium 86.0.4240.0 中验证三个库产物的解析、序列化、公式装配和光标映射，以及三个生产演示页面。测试包含每个库产物各 1,177 组解析行为对比和 10 组公式渲染。
+| API                                                       | 说明                                  |
+| --------------------------------------------------------- | ------------------------------------- |
+| `Parser.use('latex')`                                     | 创建 LaTeX 解析器实例                 |
+| `parser.parse(latex)`                                     | 解析公式，返回 `{ config, tree }`     |
+| `parser.serialization(tree, options)`                     | 将语法树转换为 LaTeX                  |
+| `Parser.config(key, value)` / `parser.config(key, value)` | 设置全局或实例配置                    |
+| `Parser.register(type, implementation)`                   | 注册解析器实现                        |
+| `Parser.implement(definition)`                            | 基于 `ParserInterface` 创建解析器实现 |
+| `parser.expand(options)`                                  | 扩展解析与序列化规则                  |
+| `new Assembly(formula)`                                   | 创建公式装配器                        |
+| `assembly.generateBy(data)`                               | 将解析结果装配并追加到公式中          |
+| `assembly.regenerateBy(data)`                             | 清空公式并重新装配                    |
 
-## 代码检查与测试
+`Parser`、`ParserInterface` 和 `Assembly` 均可通过 ES Module 导入。序列化组合节点时需提供 `attr` 对象，根节点需标记 `attr['data-root'] = true`；直接使用解析结果时，应先补齐这些属性。
 
-- `npm run lint`：Oxlint 正确性规则及 `no-var`、`prefer-const`、`object-shorthand` 语法约定，以及 Stylelint 标准 CSS 规则。
-- `npm run format` / `npm run format:check`：Prettier 格式化或检查，采用 2 空格、LF、JavaScript 单引号。
-- `npm test`：比对迁移前记录的语法树、序列化结果和错误行为，并检查配置、扩展、注册、公式装配与光标映射。
+## 开发与构建
 
-旧版行为基准来自迁移前的 `93b3642`，覆盖分式、根式、上下标、求和、积分、函数、字体、括号、特殊字符和错误输入。浏览器版本兼容用例另以 2014-07-31 构建的 1.0.0 脚本为基准，校验分式、函数、积分和求和中的嵌套积分，并在用例文件中记录参考脚本的 SHA-256。后续功能修复应单独更新对应的测试预期。
+| 命令                   | 说明                             |
+| ---------------------- | -------------------------------- |
+| `npm run dev`          | 启动开发服务器                   |
+| `npm run build`        | 构建演示站点和库文件             |
+| `npm run preview`      | 预览生产构建                     |
+| `npm test`             | 运行解析、序列化、扩展及装配测试 |
+| `npm run lint`         | 检查 JavaScript 和 CSS           |
+| `npm run format`       | 格式化代码                       |
+| `npm run format:check` | 检查代码格式                     |
+
+构建输出位于 `dist/`：
+
+| 文件                             | 用途             |
+| -------------------------------- | ---------------- |
+| `kityformula-parser.js`          | ES Module        |
+| `kity-formula-parser.all.js`     | 未压缩浏览器脚本 |
+| `kity-formula-parser.all.min.js` | 压缩浏览器脚本   |
+
+`dist/` 同时包含演示页面、`lib/` 渲染依赖和 `resource/` 字体，可整体部署到静态服务器的根目录或子目录。
+
+## 浏览器兼容性
+
+生产构建支持 Chromium 86 及以上内核，包括采用该内核的 360 浏览器极速模式。360 的 IE 兼容模式不在支持范围内。
+
+## 许可证
+
+MIT（见 `package.json` 的 `license` 字段）。第三方渲染库及字体资源遵循各自的许可声明。
