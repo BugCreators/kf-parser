@@ -8,5 +8,5 @@
  * 1: 上标
  */
 export default function (operands) {
-  return operands[0] + '^' + operands[1];
+  return `${operands[0]}^${operands[1]}`;
 }

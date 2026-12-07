@@ -5,14 +5,9 @@ import TYPE from '../define/type.js';
  */
 
 export default function (info, processedStack, unprocessedStack) {
-  var params = ScriptExtractor.exec(unprocessedStack);
+  const params = ScriptExtractor.exec(unprocessedStack);
 
-  if (
-    params.expr &&
-    params.expr.type === TYPE.FN &&
-    params.expr.handler &&
-    params.expr.name === 'integration'
-  ) {
+  if (params.expr?.type === TYPE.FN && params.expr.handler && params.expr.name === 'integration') {
     params.expr = params.expr.handler(params.expr, processedStack, [unprocessedStack.shift()]);
   }
 

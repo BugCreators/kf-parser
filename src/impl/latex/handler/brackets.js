@@ -5,8 +5,8 @@ import BRACKETS_TYPE from '../define/brackets.js';
 
 export default function (info, processedStack, unprocessedStack) {
   // 括号验证
-  for (var i = 0, len = info.params.length; i < len; i++) {
-    if (!(info.params[i] in BRACKETS_TYPE)) {
+  for (const bracket of info.params) {
+    if (!(bracket in BRACKETS_TYPE)) {
       throw new Error('Brackets: invalid params');
     }
   }

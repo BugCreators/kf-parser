@@ -4,24 +4,26 @@
 
 /**
  * operands中元素对照表
- * 0: 上标
- * 1: 下标
+ * 0: 表达式
+ * 1: 上标
+ * 2: 下标
  */
 export default function (operands) {
-  var result = ['\\sum '];
+  const [expression, superscript, subscript] = operands;
+  const result = ['\\sum '];
 
   // 上标
-  if (operands[1]) {
-    result.push('^' + operands[1]);
+  if (superscript) {
+    result.push(`^${superscript}`);
   }
 
   // 下标
-  if (operands[2]) {
-    result.push('_' + operands[2]);
+  if (subscript) {
+    result.push(`_${subscript}`);
   }
 
-  if (operands[0]) {
-    result.push(' ' + operands[0]);
+  if (expression) {
+    result.push(` ${expression}`);
   }
 
   return result.join('');

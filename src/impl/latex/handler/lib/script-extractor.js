@@ -3,12 +3,12 @@
  */
 
 export default {
-  exec: function (stack) {
+  exec(stack) {
     // 提取上下标
-    var result = extractScript(stack),
-      expr = stack.shift();
+    const result = extractScript(stack);
+    const expr = stack.shift();
 
-    if (expr && expr.name && expr.name.indexOf('script') !== -1) {
+    if (expr?.name?.includes('script')) {
       throw new Error('Script: syntax error!');
     }
 
@@ -19,19 +19,13 @@ export default {
 };
 
 function extractScript(stack) {
-  var scriptGroup = extract(stack),
-    nextGroup = null,
-    result = {
-      superscript: null,
-      subscript: null,
-    };
-
-  if (scriptGroup) {
-    nextGroup = extract(stack);
-  } else {
+  const scriptGroup = extract(stack);
+  const result = { superscript: null, subscript: null };
+  if (!scriptGroup) {
     return result;
   }
 
+  const nextGroup = extract(stack);
   result[scriptGroup.type] = scriptGroup.value || null;
 
   if (nextGroup) {
@@ -46,7 +40,7 @@ function extractScript(stack) {
 }
 
 function extract(stack) {
-  var forward = stack.shift();
+  const forward = stack.shift();
 
   if (!forward) {
     return null;

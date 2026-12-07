@@ -3,5 +3,5 @@
  */
 
 export default function (operands) {
-  return '\\mathfrak{' + operands[0] + '}';
+  return `\\mathfrak{${operands[0]}}`;
 }

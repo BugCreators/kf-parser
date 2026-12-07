@@ -5,27 +5,22 @@ import mergeHandler from './combination.js';
 
 // 处理函数接口
 export default function (info, processedStack, unprocessedStack) {
-  var exponent = unprocessedStack.shift(),
-    tmp = null,
-    // 被开方数
-    radicand = null;
+  let exponent = unprocessedStack.shift();
+  let unit;
+  let radicand;
 
   if (exponent === '[') {
     exponent = [];
 
-    while ((tmp = unprocessedStack.shift())) {
-      if (tmp === ']') {
+    while ((unit = unprocessedStack.shift())) {
+      if (unit === ']') {
         break;
       }
 
-      exponent.push(tmp);
+      exponent.push(unit);
     }
 
-    if (exponent.length === 0) {
-      exponent = null;
-    } else {
-      exponent = mergeHandler(exponent);
-    }
+    exponent = exponent.length ? mergeHandler(exponent) : null;
     radicand = unprocessedStack.shift();
   } else {
     radicand = exponent;

@@ -4,8 +4,8 @@
 
 // 处理函数接口
 export default function (info, processedStack, unprocessedStack) {
-  var numerator = unprocessedStack.shift(), // 分子
-    denominator = unprocessedStack.shift(); // 分母
+  let numerator = unprocessedStack.shift(); // 分子
+  let denominator = unprocessedStack.shift(); // 分母
 
   if (numerator === undefined || denominator === undefined) {
     throw new Error('Frac: Syntax Error');

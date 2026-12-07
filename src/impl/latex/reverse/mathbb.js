@@ -3,5 +3,5 @@
  */
 
 export default function (operands) {
-  return '\\mathbb{' + operands[0] + '}';
+  return `\\mathbb{${operands[0]}}`;
 }

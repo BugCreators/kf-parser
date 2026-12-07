@@ -4,8 +4,8 @@
 
 // 处理函数接口
 export default function (info, processedStack, unprocessedStack) {
-  var base = processedStack.pop(),
-    script = unprocessedStack.shift() || null;
+  let base = processedStack.pop();
+  const script = unprocessedStack.shift() || null;
 
   if (!script) {
     throw new Error('Missing script');

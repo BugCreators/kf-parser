@@ -5,24 +5,26 @@
 /**
  * operands中元素对照表
  * 0: 函数名
- * 1: 上标
- * 2: 下标
+ * 1: 表达式
+ * 2: 上标
+ * 3: 下标
  */
 export default function (operands) {
-  var result = ['\\' + operands[0]];
+  const [name, expression, superscript, subscript] = operands;
+  const result = [`\\${name}`];
 
   // 上标
-  if (operands[2]) {
-    result.push('^' + operands[2]);
+  if (superscript) {
+    result.push(`^${superscript}`);
   }
 
   // 下标
-  if (operands[3]) {
-    result.push('_' + operands[3]);
+  if (subscript) {
+    result.push(`_${subscript}`);
   }
 
-  if (operands[1]) {
-    result.push(' ' + operands[1]);
+  if (expression) {
+    result.push(` ${expression}`);
   }
 
   return result.join('');

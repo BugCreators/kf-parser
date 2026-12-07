@@ -3,7 +3,7 @@
  */
 
 export default function (info, processedStack, unprocessedStack) {
-  var chars = unprocessedStack.shift();
+  let chars = unprocessedStack.shift();
 
   if (typeof chars === 'object' && chars.name === 'combination') {
     chars = chars.operand.join('');

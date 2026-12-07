@@ -11,17 +11,17 @@ import Utils from './base/utils.js';
  */
 
 // data
-var leftChar = '\ufff8',
-  rightChar = '\ufffc',
-  clearCharPattern = new RegExp(leftChar + '|' + rightChar, 'g'),
-  leftCharPattern = new RegExp(leftChar, 'g'),
-  rightCharPattern = new RegExp(rightChar, 'g');
+const leftChar = '\ufff8';
+const rightChar = '\ufffc';
+const clearCharPattern = new RegExp(`${leftChar}|${rightChar}`, 'g');
+const leftCharPattern = new RegExp(leftChar, 'g');
+const rightCharPattern = new RegExp(rightChar, 'g');
 
 Parser.register(
   'latex',
   Parser.implement({
-    parse: function (data) {
-      var units = this.split(this.format(data));
+    parse(data) {
+      let units = this.split(this.format(data));
 
       units = this.parseToGroup(units);
 
@@ -30,48 +30,27 @@ Parser.register(
       return this.generateTree(units);
     },
 
-    serialization: function (tree, options) {
+    serialization(tree, options) {
       return serialization(tree, options);
     },
 
-    expand: function (expandObj) {
-      var parseObj = expandObj.parse,
-        formatKey = null,
-        preObj = expandObj.pre,
-        reverseObj = expandObj.reverse;
-
-      for (var key in parseObj) {
-        if (!parseObj.hasOwnProperty(key)) {
-          continue;
-        }
-
-        formatKey = key.replace(/\\/g, '');
-
-        OP_DEFINE[formatKey] = parseObj[key];
+    expand({ parse, pre, reverse }) {
+      for (const [key, handler] of Object.entries(parse ?? {})) {
+        OP_DEFINE[key.replace(/\\/g, '')] = handler;
       }
 
-      for (var key in reverseObj) {
-        if (!reverseObj.hasOwnProperty(key)) {
-          continue;
-        }
-
-        REVERSE_DEFINE[key.replace(/\\/g, '')] = reverseObj[key];
+      for (const [key, handler] of Object.entries(reverse ?? {})) {
+        REVERSE_DEFINE[key.replace(/\\/g, '')] = handler;
       }
 
       // 预处理
-      if (preObj) {
-        for (var key in preObj) {
-          if (!preObj.hasOwnProperty(key)) {
-            continue;
-          }
-
-          PRE_HANDLER[key.replace(/\\/g, '')] = preObj[key];
-        }
+      for (const [key, handler] of Object.entries(pre ?? {})) {
+        PRE_HANDLER[key.replace(/\\/g, '')] = handler;
       }
     },
 
     // 格式化输入数据
-    format: function (input) {
+    format(input) {
       // 清理多余的空格
       input = clearEmpty(input);
 
@@ -82,28 +61,20 @@ Parser.register(
         .replace(/\\}/gi, rightChar);
 
       // 预处理器处理
-      for (var key in PRE_HANDLER) {
-        if (PRE_HANDLER.hasOwnProperty(key)) {
-          input = PRE_HANDLER[key](input);
-        }
+      for (const key of Object.keys(PRE_HANDLER)) {
+        input = PRE_HANDLER[key](input);
       }
 
       return input;
     },
 
-    split: function (data) {
-      var units = [],
-        pattern = /(?:\\[^a-z]\s*)|(?:\\[a-z]+\s*)|(?:[{}]\s*)|(?:[^\\{}]\s*)/gi,
-        emptyPattern = /^\s+|\s+$/g,
-        match = null;
-
-      data = data.replace(emptyPattern, '');
-
-      while ((match = pattern.exec(data))) {
-        match = match[0].replace(emptyPattern, '');
-
-        if (match) {
-          units.push(match);
+    split(data) {
+      const units = [];
+      const pattern = /(?:\\[^a-z]\s*)|(?:\\[a-z]+\s*)|(?:[{}]\s*)|(?:[^\\{}]\s*)/gi;
+      for (const [match] of data.trim().matchAll(pattern)) {
+        const unit = match.trim();
+        if (unit) {
+          units.push(unit);
         }
       }
 
@@ -115,13 +86,13 @@ Parser.register(
      * @param units 单元
      * @return 生成的树对象
      */
-    generateTree: function (units) {
-      var tree = [],
-        currentUnit = null;
+    generateTree(units) {
+      let tree = [];
+      let currentUnit;
 
       // 递归处理
       while ((currentUnit = units.shift())) {
-        if (Utils.isArray(currentUnit)) {
+        if (Array.isArray(currentUnit)) {
           tree.push(this.generateTree(currentUnit));
         } else {
           tree.push(currentUnit);
@@ -133,13 +104,13 @@ Parser.register(
       return LatexUtils.generateTree(tree);
     },
 
-    parseToGroup: function (units) {
-      var group = [],
-        groupStack = [group],
-        groupCount = 0,
-        bracketsCount = 0;
+    parseToGroup(units) {
+      let group = [];
+      const groupStack = [group];
+      let groupCount = 0;
+      let bracketsCount = 0;
 
-      for (var i = 0, len = units.length; i < len; i++) {
+      for (let i = 0; i < units.length; i++) {
         switch (units[i]) {
           case '{':
             groupCount++;
@@ -195,23 +166,23 @@ Parser.register(
       return groupStack[0];
     },
 
-    parseToStruct: function (units) {
-      var structs = [];
+    parseToStruct(units) {
+      const structs = [];
 
-      for (var i = 0, len = units.length; i < len; i++) {
-        if (Utils.isArray(units[i])) {
-          if (units[i].type === 'brackets') {
+      for (const unit of units) {
+        if (Array.isArray(unit)) {
+          if (unit.type === 'brackets') {
             // 处理自动调整大小的括号组
             // 获取括号组定义
-            structs.push(Utils.getBracketsDefine(units[i].leftBrackets, units[i].rightBrackets));
+            structs.push(Utils.getBracketsDefine(unit.leftBrackets, unit.rightBrackets));
             // 处理内部表达式
-            structs.push(this.parseToStruct(units[i]));
+            structs.push(this.parseToStruct(unit));
           } else {
             // 普通组
-            structs.push(this.parseToStruct(units[i]));
+            structs.push(this.parseToStruct(unit));
           }
         } else {
-          structs.push(parseStruct(units[i]));
+          structs.push(parseStruct(unit));
         }
       }
 
@@ -244,15 +215,15 @@ function parseStruct(str) {
 
 // 转换特殊的文本字符
 function transformSpecialCharacters(char) {
-  if (char.indexOf('\\') === 0) {
-    return char + '\\';
+  if (char.startsWith('\\')) {
+    return `${char}\\`;
   }
 
   return char;
 }
 
 function isSpecialCharacter(char) {
-  if (char.indexOf('\\') === 0) {
+  if (char.startsWith('\\')) {
     return !!SPECIAL_LIST[char.substring(1)];
   }
 
@@ -260,7 +231,5 @@ function isSpecialCharacter(char) {
 }
 
 function clearEmpty(data) {
-  return data.replace(/\\\s+/, '').replace(/\s*([^a-z0-9\s])\s*/gi, function (match, symbol) {
-    return symbol;
-  });
+  return data.replace(/\\\s+/, '').replace(/\s*([^a-z0-9\s])\s*/gi, (_match, symbol) => symbol);
 }

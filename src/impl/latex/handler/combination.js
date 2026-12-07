@@ -2,9 +2,9 @@
  * 合并处理(特殊处理函数)
  */
 
-export default function () {
+export default function (operands) {
   return {
     name: 'combination',
-    operand: arguments[0] || [],
+    operand: operands || [],
   };
 }

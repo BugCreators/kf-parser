@@ -7,5 +7,5 @@ export default function (operands) {
     return operands.join('');
   }
 
-  return '{' + operands.join('') + '}';
+  return `{${operands.join('')}}`;
 }

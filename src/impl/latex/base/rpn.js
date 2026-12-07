@@ -1,8 +1,6 @@
-import Utils from './utils.js';
-
 function rpn(units) {
-  var signStack = [],
-    currentUnit = null;
+  const signStack = [];
+  let currentUnit;
 
   // 先处理函数
   units = processFunction(units);
@@ -17,7 +15,7 @@ function rpn(units) {
       currentUnit = currentUnit.operand[0];
     }
 
-    if (Utils.isArray(currentUnit)) {
+    if (Array.isArray(currentUnit)) {
       signStack.push(rpn(currentUnit));
 
       continue;
@@ -36,8 +34,8 @@ function rpn(units) {
  * @returns {Array} 处理过后的单元组
  */
 function processFunction(units) {
-  var processed = [],
-    currentUnit = null;
+  const processed = [];
+  let currentUnit;
 
   while ((currentUnit = units.pop()) !== undefined) {
     if (
@@ -46,8 +44,8 @@ function processFunction(units) {
       (currentUnit.sign === false || currentUnit.name === 'function')
     ) {
       // 预先处理不可作为独立符号的函数
-      var tt = currentUnit.handler(currentUnit, [], processed.reverse());
-      processed.unshift(tt);
+      const expression = currentUnit.handler(currentUnit, [], processed.reverse());
+      processed.unshift(expression);
       processed.reverse();
     } else {
       processed.push(currentUnit);

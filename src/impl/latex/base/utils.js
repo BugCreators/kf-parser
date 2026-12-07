@@ -5,9 +5,9 @@ import FUNCTION_HANDLER from '../handler/func.js';
  * 通用工具包
  */
 
-var Utils = {
+const Utils = {
   // 根据输入的latex字符串， 检测出该字符串所对应的kf的类型
-  getLatexType: function (str) {
+  getLatexType(str) {
     str = str.replace(/^\\/, '');
 
     // 操作符
@@ -22,15 +22,11 @@ var Utils = {
     return 'text';
   },
 
-  isArray: function (obj) {
-    return obj && Object.prototype.toString.call(obj) === '[object Array]';
+  getDefine(str) {
+    return { ...OPERATOR_LIST[str.replace('\\', '')] };
   },
 
-  getDefine: function (str) {
-    return Utils.extend({}, OPERATOR_LIST[str.replace('\\', '')]);
-  },
-
-  getFuncDefine: function (str) {
+  getFuncDefine(str) {
     return {
       name: 'function',
       params: str.replace(/^\\/, ''),
@@ -38,23 +34,8 @@ var Utils = {
     };
   },
 
-  getBracketsDefine: function (leftBrackets, rightBrackets) {
-    return Utils.extend(
-      {
-        params: [leftBrackets, rightBrackets],
-      },
-      OPERATOR_LIST.brackets,
-    );
-  },
-
-  extend: function (target, sources) {
-    for (var key in sources) {
-      if (sources.hasOwnProperty(key)) {
-        target[key] = sources[key];
-      }
-    }
-
-    return target;
+  getBracketsDefine(leftBrackets, rightBrackets) {
+    return { params: [leftBrackets, rightBrackets], ...OPERATOR_LIST.brackets };
   },
 };
 

@@ -6,6 +6,8 @@ KityFormula 的公式解析器，负责将 LaTeX 转换为语法树、序列化�
 
 项目使用 Vite、原生 ES Modules、Oxlint、Stylelint、Prettier 和 Node 内置测试。使用 Node.js 20.19+（20.x）或 22.12+，通过 npm 管理依赖。
 
+项目源码使用 `const/let`、类、解构、模板字符串和标准对象/数组 API。解析器扩展保留 `ParserInterface.call(this)` 的初始化方式，序列化扩展仍以当前语法节点作为 `this`。
+
 ```sh
 npm ci
 npm run dev
@@ -74,9 +76,13 @@ kf.ResourceManager.ready(
 
 部署时保留 Kity、公式渲染库和字体资源，并将字体路径指向实际部署的 `resource/` 目录。宿主页面需为公式容器设置宽高。
 
+构建产物以 Chromium 86 为最低目标，支持使用该内核的 360 浏览器极速模式。演示站点和三个库产物均通过 `build.target: 'chrome86'` 构建；运行时代码避免使用该内核缺少的 `Array.prototype.at()` 和 `Object.hasOwn()`，无需为这两个 API 注入全局补丁。浏览器兼容目标针对生产构建，开发环境的 Node.js 版本要求不变。360 的 IE 兼容模式不在支持范围内。
+
+已在真实 Chromium 86.0.4240.0 中验证三个库产物的解析、序列化、公式装配和光标映射，以及三个生产演示页面。测试包含每个库产物各 1,177 组解析行为对比和 10 组公式渲染。
+
 ## 代码检查与测试
 
-- `npm run lint`：Oxlint 正确性规则和 Stylelint 标准 CSS 规则。
+- `npm run lint`：Oxlint 正确性规则及 `no-var`、`prefer-const`、`object-shorthand` 语法约定，以及 Stylelint 标准 CSS 规则。
 - `npm run format` / `npm run format:check`：Prettier 格式化或检查，采用 2 空格、LF、JavaScript 单引号。
 - `npm test`：比对迁移前记录的语法树、序列化结果和错误行为，并检查配置、扩展、注册、公式装配与光标映射。
 

@@ -67,6 +67,105 @@ test('retains parser registration, interfaces, and unknown parser errors', () =>
   assert.equal(Parser.use('plain').parse('abc').tree, 'ABC');
 });
 
+test('initializes parser extensions with isolated configuration and inherited interface methods', () => {
+  const definition = {
+    constructor() {
+      this.set({ prefix: 'formula:' });
+    },
+    parse(input) {
+      return this.conf.prefix + input;
+    },
+  };
+  const Implementation = Parser.implement(definition);
+  Parser.register('configured', Implementation);
+  const first = Parser.use('configured');
+  const second = Parser.use('configured');
+  assert.ok(first.impl instanceof ParserInterface);
+  assert.ok(first.impl instanceof Implementation);
+  assert.equal(Object.hasOwn(definition, 'constructor'), false);
+  first.set({ prefix: 'changed:' });
+  assert.equal(first.parse('x').tree, 'changed:x');
+  assert.equal(second.parse('x').tree, 'formula:x');
+});
+
+test('supports callable interfaces and class-based registered parsers', () => {
+  const legacyInstance = {};
+  ParserInterface.call(legacyInstance);
+  assert.deepEqual(legacyInstance.conf, {});
+
+  class ClassParser extends ParserInterface {
+    parse(input) {
+      return { name: 'text', operand: [input] };
+    }
+  }
+  Parser.register('class-parser', ClassParser);
+  const parser = Parser.use('class-parser');
+  assert.ok(parser.impl instanceof ParserInterface);
+  assert.deepEqual(parser.parse('x').tree, { name: 'text', operand: ['x'] });
+});
+
+test('keeps custom serialization handlers bound to the syntax node', () => {
+  const parser = Parser.use('latex');
+  const node = { name: 'context-probe', operand: ['x'], attr: { prefix: 'node:' } };
+  const options = { suffix: ':options' };
+  parser.expand({
+    reverse: {
+      'context-probe'(operands, receivedOptions) {
+        assert.equal(this, node);
+        assert.equal(receivedOptions, options);
+        return this.attr.prefix + operands[0] + receivedOptions.suffix;
+      },
+    },
+  });
+  assert.equal(parser.serialization(node, options), 'node:x:options');
+});
+
+test('assembles class-based renderers and preserves array-like configuration arguments', () => {
+  const previous = globalThis.kf;
+  class Expression {
+    constructor(...operands) {
+      this.operands = operands;
+    }
+    setAttr(attributes) {
+      this.attributes = attributes;
+    }
+    setColor(color) {
+      this.color = color;
+    }
+  }
+  globalThis.kf = {
+    CombinationExpression: Expression,
+    TextExpression: Expression,
+    EmptyExpression: Expression,
+  };
+  try {
+    let expression;
+    const data = {
+      tree: {
+        name: 'combination',
+        operand: ['x', null],
+        attr: { id: 'class-root', 'data-root': true },
+        callFn: { setColor: { 0: 'blue', length: 1 } },
+      },
+    };
+    const result = new Assembly({
+      appendExpression(value) {
+        expression = value;
+      },
+    }).generateBy(data);
+    assert.ok(expression instanceof Expression);
+    assert.ok(expression.operands.every((operand) => operand instanceof Expression));
+    assert.equal(expression.color, 'blue');
+    assert.deepEqual(expression.attributes, data.tree.attr);
+    assert.deepEqual(data.tree.operand, ['x', null]);
+    assert.equal(result.mapping.root.objGroup, expression);
+    assert.equal(result.mapping.root.strGroup, data.tree);
+  } finally {
+    if (previous === undefined) delete globalThis.kf;
+    else globalThis.kf = previous;
+  }
+});
+
 test('assembles and consumes cursor markers while preserving editor selection mappings', () => {
   const previous = globalThis.kf;
   function Expression(...operands) {

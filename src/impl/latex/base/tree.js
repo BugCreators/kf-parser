@@ -1,15 +1,14 @@
 import mergeHandler from '../handler/combination.js';
-import Utils from './utils.js';
 /**
  * 从单元组构建树
  */
 
 function generateTree(units) {
-  var currentUnit = null,
-    tree = [];
+  let currentUnit;
+  const tree = [];
 
-  for (var i = 0, len = units.length; i < len; i++) {
-    if (Utils.isArray(units[i])) {
+  for (let i = 0; i < units.length; i++) {
+    if (Array.isArray(units[i])) {
       units[i] = generateTree(units[i]);
     }
   }

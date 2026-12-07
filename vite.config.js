@@ -2,8 +2,10 @@ import { defineConfig } from 'vite';
 
 export default defineConfig(({ mode }) => ({
   base: './',
-  build:
-    mode === 'library'
+  build: {
+    target: 'chrome86',
+    cssTarget: 'chrome86',
+    ...(mode === 'library'
       ? {
           copyPublicDir: false,
           emptyOutDir: false,
@@ -29,5 +31,6 @@ export default defineConfig(({ mode }) => ({
           rolldownOptions: {
             input: { main: 'index.html', examples: 'examples.html', characters: 'char.html' },
           },
-        },
+        }),
+  },
 }));

@@ -5,9 +5,9 @@ import ScriptExtractor from './lib/script-extractor.js';
 
 // 处理函数接口
 export default function (info, processedStack, unprocessedStack) {
-  var params = ScriptExtractor.exec(unprocessedStack);
+  const params = ScriptExtractor.exec(unprocessedStack);
 
-  if (params.expr && params.expr.handler && params.expr.name === 'integration') {
+  if (params.expr?.handler && params.expr.name === 'integration') {
     params.expr = params.expr.handler(params.expr, processedStack, [unprocessedStack.shift()]);
   }
 
