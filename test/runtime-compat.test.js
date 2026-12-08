@@ -22,11 +22,11 @@ test('parses and assembles without APIs introduced after Chromium 86', () => {
       constructor(...operands) { this.operands = operands; }
       setAttr(attributes) { this.attributes = attributes; }
     }
-    globalThis.kf = Object.fromEntries(
+    const renderer = Object.fromEntries(
       ['Combination', 'Fraction', 'Brackets', 'Text', 'Empty'].map(name => [name + 'Expression', Expression]),
     );
     let expression;
-    const assembly = new Assembly({ appendExpression(value) { expression = value; } });
+    const assembly = new Assembly({ appendExpression(value) { expression = value; } }, renderer);
     const result = assembly.generateBy(data);
     assert.ok(expression instanceof Expression);
     assert.equal(result.parsedTree, data.tree);

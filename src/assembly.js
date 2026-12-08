@@ -1,10 +1,15 @@
-import { getKf } from './kf.js';
+import { ExpressionRegistry } from './expression-registry.js';
 
 const CURSOR_CHAR = '\uF155';
 
 class Assembly {
-  constructor(formula) {
+  constructor(formula, expressions) {
+    if (!expressions) {
+      throw new TypeError('Assembly requires an explicit renderer or ExpressionRegistry.');
+    }
     this.formula = formula;
+    this.expressions =
+      expressions instanceof ExpressionRegistry ? expressions : new ExpressionRegistry(expressions);
   }
 
   generateBy({ tree }) {
@@ -16,7 +21,7 @@ class Assembly {
     const select = {};
     const mapping = {};
     this.formula.appendExpression(
-      generateExpression(tree, deepCopy(tree), objectTree, mapping, select),
+      generateExpression(tree, deepCopy(tree), objectTree, mapping, select, this.expressions),
     );
 
     return { select, parsedTree: tree, tree: objectTree, mapping };
@@ -28,7 +33,7 @@ class Assembly {
   }
 }
 
-function generateExpression(originTree, tree, objectTree, mapping, select) {
+function generateExpression(originTree, tree, objectTree, mapping, select, expressions) {
   const operands = tree.operand || [];
   const cursorLocations = [];
   objectTree.operand = [];
@@ -48,13 +53,13 @@ function generateExpression(originTree, tree, objectTree, mapping, select) {
       }
 
       if (!operand) {
-        operands[index] = createObject('empty');
+        operands[index] = createObject(expressions, 'empty');
         objectTree.operand.push(operands[index]);
       } else if (typeof operand === 'string') {
         // 括号类型和函数名是构造参数，其余字符串装配为文本表达式。
         const isParameter =
           (tree.name === 'brackets' && index < 2) || (tree.name === 'function' && index === 0);
-        operands[index] = isParameter ? operand : createObject('text', operand);
+        operands[index] = isParameter ? operand : createObject(expressions, 'text', operand);
         objectTree.operand.push(operands[index]);
       } else {
         const childTree = {};
@@ -65,6 +70,7 @@ function generateExpression(originTree, tree, objectTree, mapping, select) {
           childTree,
           mapping,
           select,
+          expressions,
         );
       }
     }
@@ -79,9 +85,9 @@ function generateExpression(originTree, tree, objectTree, mapping, select) {
     }
   }
 
-  const Constructor = getConstructor(tree.name);
+  const Constructor = getConstructor(expressions, tree.name);
   if (!Constructor) {
-    throw new Error(`operator type error: not found ${tree.operator}`);
+    throw new Error(`Expression constructor not found: ${tree.name}`);
   }
   const expression = Reflect.construct(Constructor, operands);
   objectTree.func = expression;
@@ -105,22 +111,17 @@ function generateExpression(originTree, tree, objectTree, mapping, select) {
   return expression;
 }
 
-function createObject(type, value) {
-  const kf = getKf();
-  switch (type) {
-    case 'empty':
-      return new kf.EmptyExpression();
-    case 'text':
-      return new kf.TextExpression(value);
-  }
+function createObject(expressions, type, value) {
+  const Constructor = getConstructor(expressions, type);
+  if (!Constructor) throw new Error(`Expression constructor not found: ${type}`);
+  return type === 'empty' ? new Constructor() : new Constructor(value);
 }
 
-function getConstructor(name) {
-  const kf = getKf();
+function getConstructor(expressions, name) {
   const className = name
     .replace(/^[a-z]/i, (match) => match.toUpperCase())
     .replace(/-([a-z])/gi, (_match, char) => char.toUpperCase());
-  return kf[`${className}Expression`];
+  return expressions.get(`${className}Expression`);
 }
 
 function deepCopy(source) {

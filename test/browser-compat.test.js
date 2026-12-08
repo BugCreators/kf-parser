@@ -39,7 +39,6 @@ for (const entry of fixture.cases) {
 }
 
 test('assembles nested integrals as expressions and applies integral multiplicity', () => {
-  const previous = globalThis.kf;
   const renderer = {};
   for (const name of [
     'Combination',
@@ -62,8 +61,7 @@ test('assembles nested integrals as expressions and applies integral multiplicit
     };
     renderer[name + 'Expression'] = Expression;
   }
-  globalThis.kf = renderer;
-  try {
+  {
     for (const entry of fixture.cases.filter((item) => !item.error && !item.serializationError)) {
       let appended;
       const formula = {
@@ -72,7 +70,7 @@ test('assembles nested integrals as expressions and applies integral multiplicit
         },
         clearExpressions() {},
       };
-      new Assembly(formula).regenerateBy(Parser.use('latex').parse(entry.input));
+      new Assembly(formula, renderer).regenerateBy(Parser.use('latex').parse(entry.input));
       const integrals = [];
       function collect(expression) {
         if (!expression || typeof expression !== 'object') return;
@@ -86,8 +84,5 @@ test('assembles nested integrals as expressions and applies integral multiplicit
         assert.ok([1, 2, 3].includes(integral.type), entry.input);
       }
     }
-  } finally {
-    if (previous === undefined) delete globalThis.kf;
-    else globalThis.kf = previous;
   }
 });

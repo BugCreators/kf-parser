@@ -1,0 +1,16 @@
+{
+  "name": "kityformula-render",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "./kityformula-render.js",
+  "module": "./kityformula-render.js",
+  "exports": {
+    ".": {
+      "import": "./kityformula-render.js"
+    }
+  },
+  "license": "MIT",
+  "peerDependencies": {
+    "kity": "^2.0.4"
+  }
+}

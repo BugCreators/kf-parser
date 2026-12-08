@@ -121,7 +121,6 @@ test('keeps custom serialization handlers bound to the syntax node', () => {
 });
 
 test('assembles class-based renderers and preserves array-like configuration arguments', () => {
-  const previous = globalThis.kf;
   class Expression {
     constructor(...operands) {
       this.operands = operands;
@@ -133,12 +132,12 @@ test('assembles class-based renderers and preserves array-like configuration arg
       this.color = color;
     }
   }
-  globalThis.kf = {
+  const renderer = {
     CombinationExpression: Expression,
     TextExpression: Expression,
     EmptyExpression: Expression,
   };
-  try {
+  {
     let expression;
     const data = {
       tree: {
@@ -148,11 +147,14 @@ test('assembles class-based renderers and preserves array-like configuration arg
         callFn: { setColor: { 0: 'blue', length: 1 } },
       },
     };
-    const result = new Assembly({
-      appendExpression(value) {
-        expression = value;
+    const result = new Assembly(
+      {
+        appendExpression(value) {
+          expression = value;
+        },
       },
-    }).generateBy(data);
+      renderer,
+    ).generateBy(data);
     assert.ok(expression instanceof Expression);
     assert.ok(expression.operands.every((operand) => operand instanceof Expression));
     assert.equal(expression.color, 'blue');
@@ -160,14 +162,14 @@ test('assembles class-based renderers and preserves array-like configuration arg
     assert.deepEqual(data.tree.operand, ['x', null]);
     assert.equal(result.mapping.root.objGroup, expression);
     assert.equal(result.mapping.root.strGroup, data.tree);
-  } finally {
-    if (previous === undefined) delete globalThis.kf;
-    else globalThis.kf = previous;
   }
 });
 
+test('requires explicit expressions for assembly instead of browser globals', () => {
+  assert.throws(() => new Assembly({ appendExpression() {} }), /explicit renderer/);
+});
+
 test('assembles and consumes cursor markers while preserving editor selection mappings', () => {
-  const previous = globalThis.kf;
   function Expression(...operands) {
     this.operands = operands;
   }
@@ -177,20 +179,23 @@ test('assembles and consumes cursor markers while preserving editor selection ma
   Expression.prototype.setColor = function (color) {
     this.color = color;
   };
-  globalThis.kf = {
+  const renderer = {
     CombinationExpression: Expression,
     TextExpression: Expression,
     EmptyExpression: Expression,
   };
-  try {
+  {
     const appended = [];
     let cleared = 0;
-    const assembly = new Assembly({
-      appendExpression: (expression) => appended.push(expression),
-      clearExpressions: () => {
-        cleared++;
+    const assembly = new Assembly(
+      {
+        appendExpression: (expression) => appended.push(expression),
+        clearExpressions: () => {
+          cleared++;
+        },
       },
-    });
+      renderer,
+    );
     const data = {
       tree: {
         name: 'combination',
@@ -208,8 +213,5 @@ test('assembles and consumes cursor markers while preserving editor selection ma
     assert.equal(result.mapping.root.strGroup, data.tree);
     assert.deepEqual(data.tree.operand, ['x', null]);
     assert.equal(result.tree.func, appended[0]);
-  } finally {
-    if (previous === undefined) delete globalThis.kf;
-    else globalThis.kf = previous;
   }
 });

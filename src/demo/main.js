@@ -1,3 +1,4 @@
+import renderer, { ResourceManager } from 'kityformula-render';
 import { Parser, Assembly } from '../index.js';
 import symbols from './symbols.js';
 
@@ -6,24 +7,9 @@ const status = document.getElementById('status');
 const container = document.getElementById('container');
 const parser = Parser.use('latex');
 
-function loadScript(url) {
-  return new Promise((resolve, reject) => {
-    const script = document.createElement('script');
-    script.src = url;
-    script.onload = resolve;
-    script.onerror = () => reject(new Error(`加载失败：${url}`));
-    document.head.appendChild(script);
-  });
-}
-
 async function start() {
-  await loadScript(base + 'lib/kitygraph.all.js');
-  await loadScript(base + 'lib/kity-formula-render.all.js');
-  Object.assign(window.kf, { Parser, Assembly });
-  const Formula = await new Promise((resolve) => {
-    window.kf.ResourceManager.ready(resolve, {
-      path: new URL(base + 'resource/', document.baseURI).href,
-    });
+  const Formula = await ResourceManager.ready(undefined, {
+    path: new URL(base + 'resource/', document.baseURI).href,
   });
 
   if (document.body.dataset.page === 'characters') {
@@ -35,7 +21,7 @@ async function start() {
       label.textContent = `\\${name}`;
       card.append(preview, label);
       container.appendChild(card);
-      new Assembly(new Formula(preview, { fontsize: 24 })).regenerateBy(
+      new Assembly(new Formula(preview, { fontsize: 24 }), renderer).regenerateBy(
         parser.parse(label.textContent),
       );
     }
@@ -46,7 +32,7 @@ async function start() {
   const input = document.getElementById('latexInput');
   const button = document.getElementById('parseBtn');
   const output = document.getElementById('tree');
-  const assembly = new Assembly(new Formula(container, { fontsize: 40 }));
+  const assembly = new Assembly(new Formula(container, { fontsize: 40 }), renderer);
   function render() {
     try {
       const result = parser.parse(input.value);

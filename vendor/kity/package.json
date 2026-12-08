@@ -1,0 +1,13 @@
+{
+  "name": "kity",
+  "version": "2.0.4",
+  "type": "module",
+  "main": "./kity.esm.js",
+  "module": "./kity.esm.js",
+  "exports": {
+    ".": {
+      "import": "./kity.esm.js"
+    }
+  },
+  "license": "BSD-3-Clause"
+}
