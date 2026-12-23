@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 
 const vendorRoot = new URL('../vendor/', import.meta.url);
 const libraries = [
-  ['kity/kity.min.js', 'lib/kity.min.js'],
+  ['kity/kity.formula.min.js', 'lib/kity.formula.min.js'],
   ['kityformula-render/kity-formula-render.all.min.js', 'lib/kity-formula-render.all.min.js'],
 ];
 const fonts = readdirSync(new URL('kityformula-render/resource/', vendorRoot))

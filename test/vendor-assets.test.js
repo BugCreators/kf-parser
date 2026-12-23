@@ -8,7 +8,7 @@ import { build, createServer } from 'vite';
 import vendorAssetPlugin from '../scripts/vendor-assets.mjs';
 
 const expectedAssets = [
-  ['lib/kity.min.js', 'kity/kity.min.js'],
+  ['lib/kity.formula.min.js', 'kity/kity.formula.min.js'],
   ['lib/kity-formula-render.all.min.js', 'kityformula-render/kity-formula-render.all.min.js'],
   ...['MAIN', 'CAL', 'FRAK', 'BB', 'ROMAN'].map((font) => [
     'resource/KF_AMS_' + font + '.woff',
@@ -48,6 +48,11 @@ test('serves vendor scripts and fonts under root and nested development bases', 
           (await fetch(origin + base + 'lib/kitygraph.all.min.js')).status,
           404,
           'the old alias is no longer published',
+        );
+        assert.equal(
+          (await fetch(origin + base + 'lib/kity.min.js')).status,
+          404,
+          'the full Kity bundle is no longer published',
         );
       } finally {
         await server.close();

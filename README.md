@@ -43,12 +43,12 @@ console.log(tree);
 
 ### 浏览器脚本
 
-渲染公式时，依次加载 Kity、KityFormula 渲染器和解析器，并配置字体资源路径：
+渲染公式时，依次加载公式版 Kity、KityFormula 渲染器和解析器，并配置字体资源路径：
 
 ```html
 <div id="formula" style="width: 600px; height: 160px"></div>
 
-<script src="./dist/lib/kity.min.js"></script>
+<script src="./dist/lib/kity.formula.min.js"></script>
 <script src="./dist/lib/kity-formula-render.all.min.js"></script>
 <script src="./dist/kity-formula-parser.all.min.js"></script>
 <script>
@@ -63,7 +63,7 @@ console.log(tree);
 </script>
 ```
 
-浏览器脚本提供构建器生成的 `KityFormulaParser` 和 `KityFormulaRender` 全局变量，源码不会手动修改 `window.kf`。部署时保留渲染依赖和字体资源，并按实际目录调整路径。
+浏览器脚本提供构建器生成的 `KityFormula`、`KityFormulaParser` 和 `KityFormulaRender` 全局变量，源码不会手动修改 `window.kf`。部署时保留公式版 Kity、渲染依赖和字体资源，并按实际目录调整路径。
 
 ### 常用 API
 

@@ -7,6 +7,9 @@
   "exports": {
     ".": {
       "import": "./kity.esm.js"
+    },
+    "./formula": {
+      "import": "./kity.formula.esm.js"
     }
   },
   "license": "BSD-3-Clause"
